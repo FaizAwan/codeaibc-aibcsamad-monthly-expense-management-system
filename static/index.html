@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpendWise – Smart Expense Tracker</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Auth screen -->
+  <section id="auth-view" class="auth-view hidden">
+    <div class="auth-card glass">
+      <div class="brand big"><span class="logo">₹</span> SpendWise</div>
+      <p class="muted">Smart, AI-powered expense tracking.</p>
+      <div class="tabs">
+        <button class="tab active" data-auth="login">Log in</button>
+        <button class="tab" data-auth="register">Register</button>
+        <button class="tab" data-auth="forgot">Forgot password</button>
+      </div>
+      <form id="login-form" class="auth-form">
+        <label>Email<input name="email" type="email" required autocomplete="email"></label>
+        <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+        <button class="btn primary full" type="submit">Log in</button>
+      </form>
+      <form id="register-form" class="auth-form hidden">
+        <label>Full name<input name="name" required></label>
+        <label>Email<input name="email" type="email" required></label>
+        <label>Password (min 8 chars)<input name="password" type="password" minlength="8" required></label>
+        <button class="btn primary full" type="submit">Create account</button>
+      </form>
+      <form id="forgot-form" class="auth-form hidden">
+        <label>Email<input name="email" type="email" required></label>
+        <button class="btn primary full" type="submit">Send reset link</button>
+      </form>
+      <form id="reset-form" class="auth-form hidden">
+        <p class="muted small">Paste the reset token you received.</p>
+        <label>Reset token<input name="token" required></label>
+        <label>New password<input name="password" type="password" minlength="8" required></label>
+        <button class="btn primary full" type="submit">Reset password</button>
+      </form>
+      <p id="auth-msg" class="msg"></p>
+    </div>
+  </section>
+
+  <!-- App shell -->
+  <div id="app-view" class="app hidden">
+    <aside class="sidebar glass" id="sidebar">
+      <div class="brand"><span class="logo">₹</span><span class="brand-text">SpendWise</span></div>
+      <nav>
+        <a href="#dashboard" class="nav-link active" data-route="dashboard"><span>📊</span><span class="label">Dashboard</span></a>
+        <a href="#transactions" class="nav-link" data-route="transactions"><span>🧾</span><span class="label">Transactions</span></a>
+        <a href="#budgets" class="nav-link" data-route="budgets"><span>🎯</span><span class="label">Budgets</span></a>
+        <a href="#goals" class="nav-link" data-route="goals"><span>🏦</span><span class="label">Savings Goals</span></a>
+        <a href="#reports" class="nav-link" data-route="reports"><span>📈</span><span class="label">Reports</span></a>
+        <a href="#insights" class="nav-link" data-route="insights"><span>🤖</span><span class="label">SpendWise AI</span></a>
+        <a href="#categories" class="nav-link" data-route="categories"><span>🏷️</span><span class="label">Categories</span></a>
+        <a href="#profile" class="nav-link" data-route="profile"><span>👤</span><span class="label">Profile</span></a>
+      </nav>
+      <button id="collapse-btn" class="btn ghost full">⟨ Collapse</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar glass">
+        <div class="topbar-left">
+          <button id="menu-btn" class="btn ghost icon-only" aria-label="Toggle menu">☰</button>
+          <h1 id="page-title">Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+          <button id="theme-btn" class="btn ghost icon-only" aria-label="Toggle theme">🌓</button>
+          <button id="notif-btn" class="btn ghost icon-only" aria-label="Notifications">🔔<span id="notif-count" class="badge hidden">0</span></button>
+          <span id="user-name" class="muted small"></span>
+          <button id="logout-btn" class="btn ghost">Log out</button>
+        </div>
+        <div id="notif-panel" class="notif-panel glass hidden"></div>
+      </header>
+
+      <section id="page" class="page"></section>
+    </main>
+
+    <!-- Add/Edit transaction modal -->
+    <div id="tx-modal" class="modal hidden">
+      <form id="tx-form" class="modal-card glass">
+        <h2 id="tx-modal-title">Add transaction</h2>
+        <input type="hidden" name="id">
+        <div class="grid-2">
+          <label>Type
+            <select name="type"><option value="expense">Expense</option><option value="income">Income</option></select>
+          </label>
+          <label>Amount<input name="amount" type="number" step="0.01" min="0.01" required></label>
+        </div>
+        <label>Title<input name="title" maxlength="150" required></label>
+        <div class="grid-2">
+          <label>Category<select name="category" id="tx-category"></select></label>
+          <label>Date<input name="date" type="date" required></label>
+        </div>
+        <div class="grid-2">
+          <label>Payment method
+            <select name="payment_method">
+              <option>Cash</option><option>Credit Card</option><option>Debit Card</option>
+              <option>Bank Transfer</option><option>Mobile Wallet</option><option>Other</option>
+            </select>
+          </label>
+          <label>Currency
+            <select name="currency">
+              <option>USD</option><option>EUR</option><option>GBP</option><option>INR</option>
+              <option>JPY</option><option>CAD</option><option>AUD</option><option>NGN</option><option>BRL</option>
+            </select>
+          </label>
+        </div>
+        <label>Notes<textarea name="description" rows="2"></textarea></label>
+        <p id="tx-msg" class="msg"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" data-close>Cancel</button>
+          <button type="submit" class="btn primary">Save</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="toast-stack" class="toast-stack"></div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,2 +1,5 @@
-# codeaibc-aibcsamad-monthly-expense-management-system
-monthly expense management system by Aibc Samad
+# monthly expense management system
+
+Built by **Aibc Samad** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/aibcsamad/monthly-expense-management-system/
