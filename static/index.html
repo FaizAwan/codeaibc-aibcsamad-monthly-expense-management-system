@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070b1f">
   <title>SpendWise – Smart Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
@@ -51,17 +55,24 @@
   <!-- App shell -->
   <div id="app-view" class="app hidden">
     <aside class="sidebar glass" id="sidebar">
-      <div class="brand"><span class="logo">₹</span><span class="brand-text">SpendWise</span></div>
+      <div class="brand"><span class="logo">₹</span><span class="brand-text">SpendWise<div class="brand-sub">Smart money</div></span></div>
       <nav>
-        <a href="#dashboard" class="nav-link active" data-route="dashboard"><span>📊</span><span class="label">Dashboard</span></a>
-        <a href="#transactions" class="nav-link" data-route="transactions"><span>🧾</span><span class="label">Transactions</span></a>
-        <a href="#budgets" class="nav-link" data-route="budgets"><span>🎯</span><span class="label">Budgets</span></a>
-        <a href="#goals" class="nav-link" data-route="goals"><span>🏦</span><span class="label">Savings Goals</span></a>
-        <a href="#reports" class="nav-link" data-route="reports"><span>📈</span><span class="label">Reports</span></a>
-        <a href="#insights" class="nav-link" data-route="insights"><span>🤖</span><span class="label">SpendWise AI</span></a>
-        <a href="#categories" class="nav-link" data-route="categories"><span>🏷️</span><span class="label">Categories</span></a>
-        <a href="#profile" class="nav-link" data-route="profile"><span>👤</span><span class="label">Profile</span></a>
+        <div class="nav-section">Overview</div>
+        <a href="#dashboard" class="nav-link active" data-route="dashboard"><span class="ico">📊</span><span class="label">Dashboard</span></a>
+        <a href="#transactions" class="nav-link" data-route="transactions"><span class="ico">🧾</span><span class="label">Transactions</span></a>
+        <a href="#categories" class="nav-link" data-route="categories"><span class="ico">🏷️</span><span class="label">Categories</span></a>
+        <div class="nav-section">Plan</div>
+        <a href="#budgets" class="nav-link" data-route="budgets"><span class="ico">🎯</span><span class="label">Budgets</span></a>
+        <a href="#goals" class="nav-link" data-route="goals"><span class="ico">🏦</span><span class="label">Savings Goals</span></a>
+        <a href="#reports" class="nav-link" data-route="reports"><span class="ico">📈</span><span class="label">Reports</span></a>
+        <div class="nav-section">Intelligence</div>
+        <a href="#insights" class="nav-link" data-route="insights"><span class="ico">🤖</span><span class="label">SpendWise AI</span></a>
+        <a href="#profile" class="nav-link" data-route="profile"><span class="ico">👤</span><span class="label">Settings</span></a>
       </nav>
+      <div class="sidebar-foot">
+        <strong>Stay on track</strong>
+        Review your AI tips weekly to lift your financial health score.
+      </div>
       <button id="collapse-btn" class="btn ghost full">⟨ Collapse</button>
     </aside>
 
@@ -73,8 +84,9 @@
         </div>
         <div class="topbar-right">
           <button id="theme-btn" class="btn ghost icon-only" aria-label="Toggle theme">🌓</button>
-          <button id="notif-btn" class="btn ghost icon-only" aria-label="Notifications">🔔<span id="notif-count" class="badge hidden">0</span></button>
+          <button id="notif-btn" class="btn ghost icon-only" aria-label="Notifications" style="position:relative">🔔<span id="notif-count" class="badge hidden">0</span></button>
           <span id="user-name" class="muted small"></span>
+          <span id="user-avatar" class="avatar">S</span>
           <button id="logout-btn" class="btn ghost">Log out</button>
         </div>
         <div id="notif-panel" class="notif-panel glass hidden"></div>
