@@ -40,10 +40,6 @@
     return db.data[uid];
   }
   function findUser(id) { return db.users.find(u => u.id === id) || null; }
-  function publicUser(u) {
-    return { id: u.id, name: u.name, email: u.email, role: u.role, currency: u.currency,
-      monthly_income: u.monthly_income, monthly_budget: u.monthly_budget, created_at: u.created_at };
-  }
 
   /* ---------- Helpers ---------- */
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -51,7 +47,12 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
-  const todayISO = () => new Date().toISOString().slice(0, 10);
+  const todayISO = () => dateKey(new Date());
+
+  /* Local-date key (YYYY-MM-DD). Never use toISOString() for day keys: it is UTC and can shift the day. */
+  function dateKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
 
   function money(amount, currency) {
     const cur = currency || (currentUser && currentUser.currency) || "USD";
@@ -98,7 +99,13 @@
 
   /* ---------- Modal ---------- */
   function openModal(id) { $("#" + id).classList.remove("hidden"); }
-  function closeModal(id) { $("#" + id).classList.add("hidden"); }
+  function closeModal(id) {
+    const modal = $("#" + id);
+    modal.classList.add("hidden");
+    // Clear the stale submit handler so a closed form can never fire again.
+    const form = modal.querySelector("form");
+    if (form) form.onsubmit = null;
+  }
 
   /* ---------- Business logic (uses the per-user store) ---------- */
   function categoriesFor(uid) { return userStore(uid).categories; }
@@ -113,8 +120,7 @@
   function monthBounds(year, month) {
     const start = new Date(year, month, 1);
     const end = new Date(year, month + 1, 0);
-    const iso = d => d.toISOString().slice(0, 10);
-    return { start: iso(start), end: iso(end) };
+    return { start: dateKey(start), end: dateKey(end) };
   }
   function inRange(iso, start, end) {
     if (start && iso < start) return false;
@@ -150,7 +156,7 @@
     const today = todayISO();
     const dow = (now.getDay() + 6) % 7;
     const weekStartD = new Date(now); weekStartD.setDate(now.getDate() - dow);
-    const weekStart = weekStartD.toISOString().slice(0, 10);
+    const weekStart = dateKey(weekStartD);
     const { start: mStart, end: mEnd } = monthBounds(now.getFullYear(), now.getMonth());
     const yStart = `${now.getFullYear()}-01-01`;
 
@@ -218,9 +224,8 @@
     for (let i = weeks - 1; i >= 0; i--) {
       const ws = new Date(thisMon); ws.setDate(thisMon.getDate() - i * 7);
       const we = new Date(ws); we.setDate(ws.getDate() + 6);
-      const s = ws.toISOString().slice(0, 10), e = we.toISOString().slice(0, 10);
       out.push({ label: ws.toLocaleDateString(undefined, { day: "2-digit", month: "short" }),
-        expense: sumAmounts(expensesIn(uid, s, e)) });
+        expense: sumAmounts(expensesIn(uid, dateKey(ws), dateKey(we))) });
     }
     return out;
   }
@@ -299,8 +304,7 @@
   function anomaliesFor(uid) {
     const now = new Date();
     const start = new Date(now); start.setDate(now.getDate() - 30);
-    const s = start.toISOString().slice(0, 10), e = todayISO();
-    const rows = expensesIn(uid, s, e);
+    const rows = expensesIn(uid, dateKey(start), todayISO());
     if (rows.length < 5) return [];
     const perDay = {};
     rows.forEach(t => { perDay[t.date] = (perDay[t.date] || 0) + Number(t.amount); });
@@ -329,8 +333,9 @@
     db, DB_KEY, saveDB, nextId, userStore, ensureCategories, categoriesFor, transactionsFor,
     expensesIn, incomesIn, monthBounds, sumAmounts, budgetStatus, dashboardData, monthlySeries,
     categoryBreakdown, weeklySeries, insightsFor, personalityFor, healthFor, anomaliesFor,
-    notificationsFor, money, fmtDate, todayISO, esc, round2, $, $$, toast, setMsg, pageEl,
+    notificationsFor, money, fmtDate, todayISO, dateKey, esc, round2, $, $$, toast, setMsg, pageEl,
     destroyCharts, makeChart, chartColors, emptyState, confirmDialog, openModal, closeModal,
+    hashPassword: (pw) => hashPassword(pw),
     PAYMENT_METHODS, CURRENCIES, DEFAULT_CATEGORIES,
     getUser: () => currentUser,
     refresh: () => { renderNotifBadge(); navigate(currentRoute, true); },
@@ -541,7 +546,6 @@
     if (savedTheme) applyTheme(savedTheme);
     bindAuth();
     bindShell();
-    window.addEventListener("hashchange", () => {});
     const user = sessionUserId ? findUser(sessionUserId) : null;
     if (user) {
       enterApp(user);
