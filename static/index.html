@@ -18,27 +18,32 @@
         <button class="tab" data-auth="register">Register</button>
         <button class="tab" data-auth="forgot">Forgot password</button>
       </div>
+
       <form id="login-form" class="auth-form">
-        <label>Email<input name="email" type="email" required autocomplete="email"></label>
-        <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+        <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+        <label class="field"><span>Password</span><input name="password" type="password" required autocomplete="current-password" placeholder="••••••••"></label>
         <button class="btn primary full" type="submit">Log in</button>
       </form>
+
       <form id="register-form" class="auth-form hidden">
-        <label>Full name<input name="name" required></label>
-        <label>Email<input name="email" type="email" required></label>
-        <label>Password (min 8 chars)<input name="password" type="password" minlength="8" required></label>
+        <label class="field"><span>Full name</span><input name="name" required placeholder="Jane Doe"></label>
+        <label class="field"><span>Email</span><input name="email" type="email" required placeholder="you@example.com"></label>
+        <label class="field"><span>Password (min 8 chars)</span><input name="password" type="password" minlength="8" required placeholder="••••••••"></label>
         <button class="btn primary full" type="submit">Create account</button>
       </form>
+
       <form id="forgot-form" class="auth-form hidden">
-        <label>Email<input name="email" type="email" required></label>
+        <label class="field"><span>Email</span><input name="email" type="email" required placeholder="you@example.com"></label>
         <button class="btn primary full" type="submit">Send reset link</button>
       </form>
+
       <form id="reset-form" class="auth-form hidden">
         <p class="muted small">Paste the reset token you received.</p>
-        <label>Reset token<input name="token" required></label>
-        <label>New password<input name="password" type="password" minlength="8" required></label>
+        <label class="field"><span>Reset token</span><input name="token" required></label>
+        <label class="field"><span>New password</span><input name="password" type="password" minlength="8" required></label>
         <button class="btn primary full" type="submit">Reset password</button>
       </form>
+
       <p id="auth-msg" class="msg"></p>
     </div>
   </section>
@@ -84,31 +89,31 @@
         <h2 id="tx-modal-title">Add transaction</h2>
         <input type="hidden" name="id">
         <div class="grid-2">
-          <label>Type
+          <label class="field"><span>Type</span>
             <select name="type"><option value="expense">Expense</option><option value="income">Income</option></select>
           </label>
-          <label>Amount<input name="amount" type="number" step="0.01" min="0.01" required></label>
+          <label class="field"><span>Amount</span><input name="amount" type="number" step="0.01" min="0.01" required placeholder="0.00"></label>
         </div>
-        <label>Title<input name="title" maxlength="150" required></label>
+        <label class="field"><span>Title</span><input name="title" maxlength="150" required placeholder="e.g. Grocery run"></label>
         <div class="grid-2">
-          <label>Category<select name="category" id="tx-category"></select></label>
-          <label>Date<input name="date" type="date" required></label>
+          <label class="field"><span>Category</span><select name="category" id="tx-category"></select></label>
+          <label class="field"><span>Date</span><input name="date" type="date" required></label>
         </div>
         <div class="grid-2">
-          <label>Payment method
+          <label class="field"><span>Payment method</span>
             <select name="payment_method">
               <option>Cash</option><option>Credit Card</option><option>Debit Card</option>
               <option>Bank Transfer</option><option>Mobile Wallet</option><option>Other</option>
             </select>
           </label>
-          <label>Currency
+          <label class="field"><span>Currency</span>
             <select name="currency">
               <option>USD</option><option>EUR</option><option>GBP</option><option>INR</option>
               <option>JPY</option><option>CAD</option><option>AUD</option><option>NGN</option><option>BRL</option>
             </select>
           </label>
         </div>
-        <label>Notes<textarea name="description" rows="2"></textarea></label>
+        <label class="field"><span>Notes</span><textarea name="description" rows="2" placeholder="Optional"></textarea></label>
         <p id="tx-msg" class="msg"></p>
         <div class="modal-actions">
           <button type="button" class="btn ghost" data-close>Cancel</button>
