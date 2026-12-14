@@ -3,24 +3,64 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#070b1f">
-  <title>SpendWise – Smart Expense Tracker</title>
+  <meta name="theme-color" content="#0c1210">
+  <title>SpendWise – Smart Expense Tracker &amp; Budget Planner</title>
+  <meta name="description" content="SpendWise tracks your income and expenses, sets budgets and savings goals, and turns your own data into clear AI insights and a financial health score.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SpendWise – Smart Expense Tracker &amp; Budget Planner">
+  <meta property="og:description" content="Track spending, set budgets and savings goals, and get AI insights from your own data.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="SpendWise – Smart Expense Tracker">
+  <meta name="twitter:description" content="Track spending, set budgets and savings goals, and get AI insights from your own data.">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"SpendWise","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Expense tracker with budgets, savings goals and AI insights.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
+  <!-- Inline icon set (stroke style, one consistent family) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 17c3-6 6 2 8-4s5 2 8-4"/><circle cx="5" cy="7" r="2"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></symbol>
+      <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.4"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+      <symbol id="i-vault" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M12 10v2l1.5 1"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6z"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5 8-5s6.5 1 8 5"/></symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18.5v.5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></symbol>
+      <symbol id="i-dna" viewBox="0 0 24 24"><path d="M5 3c0 6 14 6 14 12M19 3c0 6-14 6-14 12M8 7h8M8 17h8"/></symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-7z"/><path d="M3 13h5l1 3h6l1-3h5"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip-link" href="#page">Skip to content</a>
+
   <!-- Auth screen -->
-  <section id="auth-view" class="auth-view hidden">
+  <section id="auth-view" class="auth-view hidden" aria-label="Sign in">
     <div class="auth-card glass">
-      <div class="brand big"><span class="logo">₹</span> SpendWise</div>
+      <div class="brand big"><span class="logo"><svg class="ico-svg" aria-hidden="true"><use href="#i-logo"/></svg></span> SpendWise</div>
       <p class="muted">Smart, AI-powered expense tracking.</p>
-      <div class="tabs">
-        <button class="tab active" data-auth="login">Log in</button>
-        <button class="tab" data-auth="register">Register</button>
-        <button class="tab" data-auth="forgot">Forgot password</button>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-auth="login" role="tab" aria-selected="true">Log in</button>
+        <button class="tab" data-auth="register" role="tab" aria-selected="false">Register</button>
+        <button class="tab" data-auth="forgot" role="tab" aria-selected="false">Forgot password</button>
       </div>
 
       <form id="login-form" class="auth-form">
@@ -48,26 +88,26 @@
         <button class="btn primary full" type="submit">Reset password</button>
       </form>
 
-      <p id="auth-msg" class="msg"></p>
+      <p id="auth-msg" class="msg" role="alert" aria-live="polite"></p>
     </div>
   </section>
 
   <!-- App shell -->
   <div id="app-view" class="app hidden">
-    <aside class="sidebar glass" id="sidebar">
-      <div class="brand"><span class="logo">₹</span><span class="brand-text">SpendWise<div class="brand-sub">Smart money</div></span></div>
+    <aside class="sidebar glass" id="sidebar" aria-label="Main navigation">
+      <div class="brand"><span class="logo"><svg class="ico-svg" aria-hidden="true"><use href="#i-logo"/></svg></span><span class="brand-text">SpendWise<div class="brand-sub">Smart money</div></span></div>
       <nav>
         <div class="nav-section">Overview</div>
-        <a href="#dashboard" class="nav-link active" data-route="dashboard"><span class="ico">📊</span><span class="label">Dashboard</span></a>
-        <a href="#transactions" class="nav-link" data-route="transactions"><span class="ico">🧾</span><span class="label">Transactions</span></a>
-        <a href="#categories" class="nav-link" data-route="categories"><span class="ico">🏷️</span><span class="label">Categories</span></a>
+        <a href="#dashboard" class="nav-link active" data-route="dashboard"><span class="ico"><svg class="ico-svg" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="label">Dashboard</span></a>
+        <a href="#transactions" class="nav-link" data-route="transactions"><span class="ico"><svg class="ico-svg" aria-hidden="true"><use href="#i-receipt"/></svg></span><span class="label">Transactions</span></a>
+        <a href="#categories" class="nav-link" data-route="categories"><span class="ico"><svg class="ico-svg" aria-hidden="true"><use href="#i-tag"/></svg></span><span class="label">Categories</span></a>
         <div class="nav-section">Plan</div>
-        <a href="#budgets" class="nav-link" data-route="budgets"><span class="ico">🎯</span><span class="label">Budgets</span></a>
-        <a href="#goals" class="nav-link" data-route="goals"><span class="ico">🏦</span><span class="label">Savings Goals</span></a>
-        <a href="#reports" class="nav-link" data-route="reports"><span class="ico">📈</span><span class="label">Reports</span></a>
+        <a href="#budgets" class="nav-link" data-route="budgets"><span class="ico"><svg class="ico-svg" aria-hidden="true"><use href="#i-target"/></svg></span><span class="label">Budgets</span></a>
+        <a href="#goals" class="nav-link" data-route="goals"><span class="ico"><svg class="ico-svg" aria-hidden="true"><use href="#i-vault"/></svg></span><span class="label">Savings Goals</span></a>
+        <a href="#reports" class="nav-link" data-route="reports"><span class="ico"><svg class="ico-svg" aria-hidden="true"><use href="#i-chart"/></svg></span><span class="label">Reports</span></a>
         <div class="nav-section">Intelligence</div>
-        <a href="#insights" class="nav-link" data-route="insights"><span class="ico">🤖</span><span class="label">SpendWise AI</span></a>
-        <a href="#profile" class="nav-link" data-route="profile"><span class="ico">👤</span><span class="label">Settings</span></a>
+        <a href="#insights" class="nav-link" data-route="insights"><span class="ico"><svg class="ico-svg" aria-hidden="true"><use href="#i-spark"/></svg></span><span class="label">SpendWise AI</span></a>
+        <a href="#profile" class="nav-link" data-route="profile"><span class="ico"><svg class="ico-svg" aria-hidden="true"><use href="#i-user"/></svg></span><span class="label">Settings</span></a>
       </nav>
       <div class="sidebar-foot">
         <strong>Stay on track</strong>
@@ -79,24 +119,24 @@
     <main class="main">
       <header class="topbar glass">
         <div class="topbar-left">
-          <button id="menu-btn" class="btn ghost icon-only" aria-label="Toggle menu">☰</button>
+          <button id="menu-btn" class="btn ghost icon-only" aria-label="Toggle menu" aria-expanded="false"><svg class="ico-svg" aria-hidden="true"><use href="#i-menu"/></svg></button>
           <h1 id="page-title">Dashboard</h1>
         </div>
         <div class="topbar-right">
-          <button id="theme-btn" class="btn ghost icon-only" aria-label="Toggle theme">🌓</button>
-          <button id="notif-btn" class="btn ghost icon-only" aria-label="Notifications" style="position:relative">🔔<span id="notif-count" class="badge hidden">0</span></button>
+          <button id="theme-btn" class="btn ghost icon-only" aria-label="Toggle light and dark theme"><svg class="ico-svg" aria-hidden="true"><use href="#i-sun"/></svg></button>
+          <button id="notif-btn" class="btn ghost icon-only" aria-label="Notifications" aria-expanded="false" style="position:relative"><svg class="ico-svg" aria-hidden="true"><use href="#i-bell"/></svg><span id="notif-count" class="badge hidden">0</span></button>
           <span id="user-name" class="muted small"></span>
-          <span id="user-avatar" class="avatar">S</span>
-          <button id="logout-btn" class="btn ghost">Log out</button>
+          <span id="user-avatar" class="avatar" aria-hidden="true">S</span>
+          <button id="logout-btn" class="btn ghost"><svg class="ico-svg" aria-hidden="true"><use href="#i-logout"/></svg> Log out</button>
         </div>
-        <div id="notif-panel" class="notif-panel glass hidden"></div>
+        <div id="notif-panel" class="notif-panel glass hidden" role="region" aria-label="Notifications"></div>
       </header>
 
-      <section id="page" class="page"></section>
+      <section id="page" class="page" tabindex="-1"></section>
     </main>
 
     <!-- Add/Edit transaction modal -->
-    <div id="tx-modal" class="modal hidden">
+    <div id="tx-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tx-modal-title">
       <form id="tx-form" class="modal-card glass">
         <h2 id="tx-modal-title">Add transaction</h2>
         <input type="hidden" name="id">
@@ -126,7 +166,7 @@
           </label>
         </div>
         <label class="field"><span>Notes</span><textarea name="description" rows="2" placeholder="Optional"></textarea></label>
-        <p id="tx-msg" class="msg"></p>
+        <p id="tx-msg" class="msg" role="alert" aria-live="polite"></p>
         <div class="modal-actions">
           <button type="button" class="btn ghost" data-close>Cancel</button>
           <button type="submit" class="btn primary">Save</button>
@@ -134,7 +174,7 @@
       </form>
     </div>
 
-    <div id="toast-stack" class="toast-stack"></div>
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
   </div>
 
   <script src="js/app.js"></script>

@@ -16,11 +16,11 @@
 
   function catColorFor(uid, name) {
     const c = S.userStore(uid).categories.find(x => x.name === name);
-    return c ? c.color : "#94a3b8";
+    return c ? c.color : "#94a08f";
   }
 
   function recentTable(rows) {
-    if (!rows.length) return emptyState("🧾", "No transactions yet. Add your first one!");
+    if (!rows.length) return emptyState("i-receipt", "No transactions yet. Add your first one!");
     return `<div class="table-wrap"><table>
       <thead><tr><th>Date</th><th>Title</th><th>Category</th><th class="num">Amount</th><th></th></tr></thead>
       <tbody>${rows.map(t => `<tr>
@@ -79,7 +79,7 @@
           <p class="small">Savings rate this month: <strong>${d.savings_rate === null ? "add income" : d.savings_rate + "%"}</strong></p>
         </div>
         <div class="glass panel">
-          <div class="panel-head"><h2>Recent transactions</h2><button class="btn small-btn primary" id="dash-add">+ Add</button></div>
+          <div class="panel-head"><h2>Recent transactions</h2><button class="btn small-btn primary" id="dash-add">${S.icon("i-plus")} Add</button></div>
           ${recentTable(d.recent)}
         </div>
       </div>`;
@@ -98,8 +98,8 @@
       data: {
         labels: monthly.map(m => m.label),
         datasets: [
-          { label: "Income", data: monthly.map(m => m.income), backgroundColor: "rgba(34,197,94,.7)", borderRadius: 6 },
-          { label: "Expenses", data: monthly.map(m => m.expense), backgroundColor: "rgba(139,92,246,.75)", borderRadius: 6 },
+          { label: "Income", data: monthly.map(m => m.income), backgroundColor: "rgba(62,207,163,.75)", borderRadius: 6 },
+          { label: "Expenses", data: monthly.map(m => m.expense), backgroundColor: "rgba(232,163,61,.8)", borderRadius: 6 },
         ],
       },
       options: { maintainAspectRatio: false, plugins: { legend: { labels: { color: c.text } } }, scales: axis },
@@ -123,20 +123,20 @@
         <div class="panel-head">
           <h2>Transactions</h2>
           <div class="toolbar">
-            <button class="btn ghost" id="tx-export">Export CSV</button>
-            <button class="btn primary" id="tx-new">+ Add transaction</button>
+            <button class="btn ghost" id="tx-export">${S.icon("i-download")} Export CSV</button>
+            <button class="btn primary" id="tx-new">${S.icon("i-plus")} Add transaction</button>
           </div>
         </div>
         <div class="toolbar" style="margin-bottom:12px">
-          <input id="f-q" placeholder="Search title…" value="${esc(txFilters.q)}">
-          <select id="f-type">
+          <input id="f-q" type="search" placeholder="Search title…" value="${esc(txFilters.q)}" aria-label="Search by title">
+          <select id="f-type" aria-label="Filter by type">
             <option value="">All types</option><option value="expense">Expenses</option><option value="income">Income</option>
           </select>
-          <select id="f-cat"><option value="">All categories</option>${cats.map(c => `<option>${esc(c.name)}</option>`).join("")}</select>
-          <input id="f-start" type="date" value="${txFilters.start}">
-          <input id="f-end" type="date" value="${txFilters.end}">
-          <input id="f-min" type="number" step="0.01" placeholder="Min" value="${txFilters.min}" style="width:90px">
-          <input id="f-max" type="number" step="0.01" placeholder="Max" value="${txFilters.max}" style="width:90px">
+          <select id="f-cat" aria-label="Filter by category"><option value="">All categories</option>${cats.map(c => `<option>${esc(c.name)}</option>`).join("")}</select>
+          <input id="f-start" type="date" value="${txFilters.start}" aria-label="Start date">
+          <input id="f-end" type="date" value="${txFilters.end}" aria-label="End date">
+          <input id="f-min" type="number" step="0.01" placeholder="Min" value="${txFilters.min}" style="width:90px" aria-label="Minimum amount">
+          <input id="f-max" type="number" step="0.01" placeholder="Max" value="${txFilters.max}" style="width:90px" aria-label="Maximum amount">
           <button class="btn ghost" id="f-reset">Reset</button>
         </div>
         <div id="tx-table"></div>
@@ -179,7 +179,7 @@
     const wrap = $("#tx-table");
     if (!wrap) return;
     const rows = filteredTx(user.id);
-    if (!rows.length) { wrap.innerHTML = emptyState("🔍", "No transactions match your filters."); return; }
+    if (!rows.length) { wrap.innerHTML = emptyState("i-search", "No transactions match your filters."); return; }
     wrap.innerHTML = `<div class="table-wrap"><table>
       <thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Method</th><th class="num">Amount</th><th></th></tr></thead>
       <tbody>${rows.map(t => `<tr>
@@ -265,18 +265,18 @@
       <div class="glass panel">
         <div class="panel-head"><h2>Monthly budgets</h2></div>
         <form id="budget-form" class="toolbar">
-          <select name="category" required>
+          <select name="category" required aria-label="Budget category">
             <option value="__total__">Overall monthly budget</option>
             ${available.map(c => `<option>${esc(c.name)}</option>`).join("")}
           </select>
-          <input name="limit" type="number" step="0.01" min="1" placeholder="Limit" required>
+          <input name="limit" type="number" step="0.01" min="1" placeholder="Limit" required aria-label="Budget limit">
           <button class="btn primary" type="submit">Save budget</button>
         </form>
-        <p id="budget-msg" class="msg"></p>
+        <p id="budget-msg" class="msg" role="alert" aria-live="polite"></p>
       </div>
       <div class="glass panel">
         ${statuses.length ? statuses.map(budgetRow).join("")
-          : emptyState("🎯", "No budgets yet. Set a monthly limit above.")}
+          : emptyState("i-target", "No budgets yet. Set a monthly limit above.")}
       </div>`;
 
     $("#budget-form", el).addEventListener("submit", (e) => {
@@ -310,7 +310,7 @@
   function budgetRow(b) {
     const label = b.category === "__total__" ? "Overall monthly budget" : b.category;
     const cls = b.status === "exceeded" ? "exceeded" : b.status === "warning" ? "warning" : "";
-    const note = b.status === "exceeded" ? "⚠️ Budget exceeded" : b.status === "warning" ? "Approaching limit" : "On track";
+    const note = b.status === "exceeded" ? "Budget exceeded" : b.status === "warning" ? "Approaching limit" : "On track";
     const leftText = b.remaining >= 0 ? `${money(b.remaining)} left` : `${money(-b.remaining)} over`;
     return `<div class="goal">
       <div class="panel-head" style="margin-bottom:6px">
@@ -320,7 +320,7 @@
       <div class="bar"><span class="${cls}" style="width:${Math.min(100, b.percent)}%"></span></div>
       <div class="panel-head" style="margin-top:8px">
         <span class="small muted">${leftText} · ${b.percent}%</span>
-        <button class="btn small-btn danger" data-budel="${b.id}">Remove</button>
+        <button class="btn small-btn danger" data-budel="${b.id}">${S.icon("i-trash")} Remove</button>
       </div>
     </div>`;
   }
@@ -332,18 +332,18 @@
       <div class="glass panel">
         <div class="panel-head"><h2>New savings goal</h2></div>
         <form id="goal-form" class="toolbar">
-          <input name="name" placeholder="Goal name" required maxlength="120">
-          <input name="target" type="number" step="0.01" min="1" placeholder="Target amount" required>
-          <input name="saved" type="number" step="0.01" min="0" placeholder="Already saved" value="0">
-          <input name="target_date" type="date">
+          <input name="name" placeholder="Goal name" required maxlength="120" aria-label="Goal name">
+          <input name="target" type="number" step="0.01" min="1" placeholder="Target amount" required aria-label="Target amount">
+          <input name="saved" type="number" step="0.01" min="0" placeholder="Already saved" value="0" aria-label="Already saved">
+          <input name="target_date" type="date" aria-label="Target date">
           <button class="btn primary" type="submit">Add goal</button>
         </form>
-        <p id="goal-msg" class="msg"></p>
+        <p id="goal-msg" class="msg" role="alert" aria-live="polite"></p>
       </div>
       <div class="glass panel">
         <h2>Your goals</h2>
         ${goals.length ? goals.map(goalCard).join("")
-          : emptyState("🏦", "No savings goals yet. Create one above.")}
+          : emptyState("i-vault", "No savings goals yet. Create one above.")}
       </div>`;
 
     $("#goal-form", el).addEventListener("submit", (e) => {
@@ -363,13 +363,15 @@
       S.refresh();
     });
 
+    // Inline "add savings" (no window.prompt: works in restricted previews, keyboard accessible).
     el.querySelectorAll("[data-addsave]").forEach(b => b.addEventListener("click", () => {
-      const amt = Number(window.prompt("Amount to add to this goal:"));
-      if (!(amt > 0)) return;
+      const input = el.querySelector(`[data-save-input="${b.dataset.addsave}"]`);
+      const amt = Number(input && input.value);
+      if (!(amt > 0)) { toast("Enter an amount greater than zero", "err"); input && input.focus(); return; }
       const g = S.userStore(user.id).goals.find(x => x.id === Number(b.dataset.addsave));
       if (g) g.saved = S.round2(g.saved + amt);
       S.saveDB(S.db);
-      toast(g && g.saved >= g.target ? "🎉 Goal reached!" : "Savings added");
+      toast(g && g.saved >= g.target ? "Goal reached!" : "Savings added");
       S.refresh();
     }));
 
@@ -388,15 +390,18 @@
     const done = g.saved >= g.target && g.target > 0;
     return `<div class="goal ${done ? "done" : ""}">
       <div class="panel-head">
-        <strong>${esc(g.name)} ${done ? "✅" : ""}</strong>
+        <strong>${esc(g.name)} ${done ? S.icon("i-check") : ""}</strong>
         <span class="muted small">${money(g.saved)} of ${money(g.target)}${g.target_date ? " · by " + fmtDate(g.target_date) : ""}</span>
       </div>
       <div class="bar" style="margin:8px 0"><span style="width:${pct}%"></span></div>
       <div class="panel-head">
         <span class="small muted">${pct}% complete</span>
         <span class="toolbar">
-          <button class="btn small-btn primary" data-addsave="${g.id}">+ Add savings</button>
-          <button class="btn small-btn danger" data-goaldel="${g.id}">Delete</button>
+          <span class="addsave">
+            <input type="number" step="0.01" min="0.01" placeholder="Amount" data-save-input="${g.id}" aria-label="Amount to add to ${esc(g.name)}">
+            <button class="btn small-btn primary" data-addsave="${g.id}">Add</button>
+          </span>
+          <button class="btn small-btn danger" data-goaldel="${g.id}" aria-label="Delete ${esc(g.name)}">${S.icon("i-trash")}</button>
         </span>
       </div>
     </div>`;
@@ -407,13 +412,13 @@
     const [start0, end0] = currentMonthRange();
     el.innerHTML = `
       <div class="glass panel">
-        <div class="panel-head"><h2>Report period</h2><button class="btn ghost" id="rep-csv">Export CSV</button></div>
+        <div class="panel-head"><h2>Report period</h2><button class="btn ghost" id="rep-csv">${S.icon("i-download")} Export CSV</button></div>
         <div class="toolbar">
           <label style="margin:0">From<input id="rep-start" type="date" value="${start0}"></label>
           <label style="margin:0">To<input id="rep-end" type="date" value="${end0}"></label>
           <button class="btn primary" id="rep-run">Generate</button>
         </div>
-        <p id="rep-msg" class="msg"></p>
+        <p id="rep-msg" class="msg" role="alert" aria-live="polite"></p>
       </div>
       <div id="rep-body"></div>`;
 
@@ -421,6 +426,9 @@
       const start = $("#rep-start").value, end = $("#rep-end").value;
       if (!start || !end) return S.setMsg($("#rep-msg"), "Choose both dates");
       if (end < start) return S.setMsg($("#rep-msg"), "End date must be after start date");
+      // Cap the range so the day-by-day loop and chart stay fast and readable.
+      const days = Math.round((new Date(end + "T00:00:00") - new Date(start + "T00:00:00")) / 86400000) + 1;
+      if (days > 366) return S.setMsg($("#rep-msg"), "Please choose a range of one year (366 days) or less");
       S.setMsg($("#rep-msg"), "");
       renderReport(user, start, end);
     };
@@ -437,9 +445,10 @@
 
     const perDay = {};
     S.expensesIn(user.id, start, end).forEach(t => { perDay[t.date] = (perDay[t.date] || 0) + Number(t.amount); });
+    // Local-date keys (never toISOString: it is UTC and can shift the day).
     const days = [];
     for (let d = new Date(start + "T00:00:00"), last = new Date(end + "T00:00:00"); d <= last; d.setDate(d.getDate() + 1)) {
-      const iso = d.toISOString().slice(0, 10);
+      const iso = S.dateKey(d);
       days.push({ date: iso, amount: S.round2(perDay[iso] || 0) });
     }
     const nonZero = days.filter(x => x.amount > 0);
@@ -468,7 +477,7 @@
           ${cats.length ? `<div class="table-wrap"><table>
             <thead><tr><th>Category</th><th class="num">Amount</th><th class="num">Share</th></tr></thead>
             <tbody>${cats.map(c => `<tr><td>${esc(c.category)}</td><td class="num">${money(c.amount)}</td><td class="num">${c.percent}%</td></tr>`).join("")}</tbody>
-          </table></div>` : emptyState("📭", "No expenses in this period.")}
+          </table></div>` : emptyState("i-inbox", "No expenses in this period.")}
         </div>
       </div>`;
 
@@ -478,8 +487,8 @@
       data: {
         labels: days.map(d => d.date.slice(5)),
         datasets: [{
-          label: "Spent", data: days.map(d => d.amount), borderColor: "#8b5cf6",
-          backgroundColor: "rgba(139,92,246,.2)", fill: true, tension: .35, pointRadius: 0,
+          label: "Spent", data: days.map(d => d.amount), borderColor: "#e8a33d",
+          backgroundColor: "rgba(232,163,61,.18)", fill: true, tension: .35, pointRadius: 0,
         }],
       },
       options: {
@@ -498,7 +507,7 @@
     const persona = S.personalityFor(user);
     const h = S.healthFor(user);
     const anomalies = S.anomaliesFor(user.id);
-    const color = h.score >= 70 ? "#22c55e" : h.score >= 40 ? "#f59e0b" : "#ef4444";
+    const color = h.score >= 70 ? "#3ecfa3" : h.score >= 40 ? "#e8a33d" : "#e86a5e";
     el.innerHTML = `
       <div class="grid-2">
         <div class="glass panel">
@@ -513,7 +522,7 @@
         <div class="glass panel">
           <div class="panel-head"><h2>Spending personality</h2></div>
           <div class="persona">
-            <div class="emoji">🧬</div>
+            <div class="emoji">${S.icon("i-dna")}</div>
             <div>
               <div class="name">${esc(persona.label)}</div>
               <div class="muted small">${esc(persona.description)}</div>
@@ -528,7 +537,7 @@
       <div class="glass panel">
         <div class="panel-head"><h2>Unusual spending</h2></div>
         ${anomalies.length ? anomalies.map(a => `<div class="tip warning">${esc(a.text)}</div>`).join("")
-          : emptyState("✅", "No unusual spikes detected in the last 30 days.")}
+          : emptyState("i-check", "No unusual spikes detected in the last 30 days.")}
       </div>`;
   };
 
@@ -539,22 +548,22 @@
       <div class="glass panel">
         <div class="panel-head"><h2>Add category</h2></div>
         <form id="cat-form" class="toolbar">
-          <input name="name" placeholder="Category name" required maxlength="80">
-          <input name="color" type="color" value="#8b5cf6" title="Colour">
+          <input name="name" placeholder="Category name" required maxlength="80" aria-label="Category name">
+          <input name="color" type="color" value="#e8a33d" title="Colour" aria-label="Category colour">
           <button class="btn primary" type="submit">Add</button>
         </form>
-        <p id="cat-msg" class="msg"></p>
+        <p id="cat-msg" class="msg" role="alert" aria-live="polite"></p>
       </div>
       <div class="glass panel">
         <h2>Your categories</h2>
         ${cats.length ? `<div class="table-wrap"><table>
           <thead><tr><th>Colour</th><th>Name</th><th></th></tr></thead>
           <tbody>${cats.map(c => `<tr>
-            <td><span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:${esc(c.color)}"></span></td>
+            <td><span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:${esc(c.color)}" aria-hidden="true"></span></td>
             <td>${esc(c.name)}</td>
             <td><button class="btn small-btn danger" data-catdel="${c.id}">Delete</button></td>
           </tr>`).join("")}</tbody></table></div>`
-          : emptyState("🏷️", "No categories yet.")}
+          : emptyState("i-tag", "No categories yet.")}
       </div>`;
 
     $("#cat-form", el).addEventListener("submit", (e) => {
@@ -601,7 +610,7 @@
             <label class="field"><span>Monthly income</span><input name="monthly_income" type="number" step="0.01" min="0" value="${user.monthly_income}"></label>
             <label class="field"><span>Monthly budget</span><input name="monthly_budget" type="number" step="0.01" min="0" value="${user.monthly_budget}"></label>
             <button class="btn primary full" type="submit">Save profile</button>
-            <p id="profile-msg" class="msg"></p>
+            <p id="profile-msg" class="msg" role="alert" aria-live="polite"></p>
           </form>
         </div>
         <div class="glass panel">
@@ -610,11 +619,11 @@
             <label class="field"><span>Current password</span><input name="current" type="password" required></label>
             <label class="field"><span>New password (min 8)</span><input name="next" type="password" minlength="8" required></label>
             <button class="btn primary full" type="submit">Update password</button>
-            <p id="pw-msg" class="msg"></p>
+            <p id="pw-msg" class="msg" role="alert" aria-live="polite"></p>
           </form>
           <h2 style="margin-top:22px">Data</h2>
           <p class="small muted">Your data is stored in this browser. Export a backup any time.</p>
-          <button class="btn ghost" id="export-all">Export transactions (CSV)</button>
+          <button class="btn ghost" id="export-all">${S.icon("i-download")} Export transactions (CSV)</button>
         </div>
       </div>`;
 
@@ -640,6 +649,10 @@
 
     $("#pw-form", el).addEventListener("submit", (e) => {
       e.preventDefault();
+      // Guard: the demo hash helper must be exported by app.js before we rely on it.
+      if (typeof S.hashPassword !== "function") {
+        return S.setMsg($("#pw-msg"), "Password changes are unavailable in this preview.");
+      }
       const f = new FormData(e.target);
       const real = S.db.users.find(u => u.id === user.id);
       if (real.password_hash !== S.hashPassword(f.get("current"))) {

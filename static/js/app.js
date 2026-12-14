@@ -10,10 +10,10 @@
   const SIDEBAR_KEY = "spendwise_sidebar";
   const PAGES = ["dashboard", "transactions", "budgets", "goals", "reports", "insights", "categories", "profile"];
   const DEFAULT_CATEGORIES = [
-    ["Food & Groceries", "#22c55e"], ["Transportation", "#3b82f6"], ["Shopping", "#ec4899"],
-    ["Education", "#8b5cf6"], ["Healthcare", "#14b8a6"], ["Entertainment", "#f59e0b"],
-    ["Bills & Utilities", "#06b6d4"], ["Rent & Housing", "#6366f1"], ["Travel", "#f97316"],
-    ["Personal Care", "#e879f9"], ["Other Expenses", "#94a3b8"],
+    ["Food & Groceries", "#3ecfa3"], ["Transportation", "#6fb8c9"], ["Shopping", "#e8837a"],
+    ["Education", "#e8a33d"], ["Healthcare", "#5fb98a"], ["Entertainment", "#d9a0c4"],
+    ["Bills & Utilities", "#8fb5d9"], ["Rent & Housing", "#c9b06f"], ["Travel", "#e88d5e"],
+    ["Personal Care", "#b8a0d9"], ["Other Expenses", "#94a08f"],
   ];
   const PAYMENT_METHODS = ["Cash", "Credit Card", "Debit Card", "Bank Transfer", "Mobile Wallet", "Other"];
   const CURRENCIES = ["USD", "EUR", "GBP", "INR", "JPY", "CAD", "AUD", "NGN", "BRL"];
@@ -90,10 +90,14 @@
   }
   function chartColors() {
     const light = document.documentElement.dataset.theme === "light";
-    return { text: light ? "#1b2350" : "#c9cfee", grid: light ? "rgba(20,30,80,.1)" : "rgba(255,255,255,.08)" };
+    return { text: light ? "#1d241c" : "#e6e2d4", grid: light ? "rgba(50,60,45,.12)" : "rgba(243,239,228,.08)" };
   }
-  function emptyState(icon, text) {
-    return `<div class="empty"><div class="icon">${icon}</div><div>${esc(text)}</div></div>`;
+  /* Icon helper: inline SVG from the sprite in index.html (no emoji in the UI). */
+  function icon(name) {
+    return `<svg class="ico-svg" aria-hidden="true"><use href="#${esc(name)}"></use></svg>`;
+  }
+  function emptyState(iconName, text) {
+    return `<div class="empty"><div class="icon">${icon(iconName)}</div><div>${esc(text)}</div></div>`;
   }
   function confirmDialog(message) { return window.confirm(message); }
 
@@ -335,7 +339,7 @@
     categoryBreakdown, weeklySeries, insightsFor, personalityFor, healthFor, anomaliesFor,
     notificationsFor, money, fmtDate, todayISO, dateKey, esc, round2, $, $$, toast, setMsg, pageEl,
     destroyCharts, makeChart, chartColors, emptyState, confirmDialog, openModal, closeModal,
-    hashPassword: (pw) => hashPassword(pw),
+    icon, hashPassword: (pw) => hashPassword(pw),
     PAYMENT_METHODS, CURRENCIES, DEFAULT_CATEGORIES,
     getUser: () => currentUser,
     refresh: () => { renderNotifBadge(); navigate(currentRoute, true); },
@@ -384,7 +388,11 @@
     $("#app-view").classList.remove("hidden");
   }
   function switchAuthTab(name) {
-    $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.auth === name));
+    $$(".tab").forEach(t => {
+      const active = t.dataset.auth === name;
+      t.classList.toggle("active", active);
+      t.setAttribute("aria-selected", String(active));
+    });
     ["login", "register", "forgot", "reset"].forEach(f => $("#" + f + "-form").classList.toggle("hidden", f !== name));
     setMsg($("#auth-msg"), "");
   }
@@ -457,6 +465,7 @@
     saveDB(db);
     currentUser = user;
     window.SpendWise.updateUserHeader();
+    $("#user-avatar").textContent = (user.name || "S").trim().charAt(0).toUpperCase();
     showApp();
     if (!location.hash) location.hash = "#dashboard";
     navigate(getRouteFromHash(), true);
@@ -472,7 +481,10 @@
       app.classList.toggle("collapsed");
       localStorage.setItem(SIDEBAR_KEY, app.classList.contains("collapsed") ? "collapsed" : "open");
     });
-    $("#menu-btn").addEventListener("click", () => sidebar.classList.toggle("open"));
+    $("#menu-btn").addEventListener("click", () => {
+      const open = sidebar.classList.toggle("open");
+      $("#menu-btn").setAttribute("aria-expanded", String(open));
+    });
     $("main").addEventListener("click", () => sidebar.classList.remove("open"));
 
     $("#theme-btn").addEventListener("click", () => {
@@ -485,6 +497,7 @@
       const panel = $("#notif-panel");
       if (panel.classList.contains("hidden")) renderNotifPanel();
       panel.classList.toggle("hidden");
+      $("#notif-btn").setAttribute("aria-expanded", String(!panel.classList.contains("hidden")));
     });
     document.addEventListener("click", (e) => {
       if (!e.target.closest("#notif-panel") && !e.target.closest("#notif-btn")) $("#notif-panel").classList.add("hidden");
@@ -517,11 +530,12 @@
     $$(".nav-link").forEach(a => a.classList.toggle("active", a.dataset.route === route));
     const titles = { dashboard: "Dashboard", transactions: "Transactions", budgets: "Budgets", goals: "Savings Goals",
       reports: "Reports", insights: "SpendWise AI", categories: "Categories", profile: "Profile" };
+    document.title = `${titles[route]} · SpendWise`;
     $("#page-title").textContent = titles[route];
     destroyCharts();
     const renderer = window.SpendWisePages && window.SpendWisePages[route];
     if (renderer) renderer(pageEl(), currentUser);
-    else pageEl().innerHTML = emptyState("⚠️", "This page is not available.");
+    else pageEl().innerHTML = emptyState("i-alert", "This page is not available.");
     renderNotifBadge();
   }
 
@@ -536,7 +550,7 @@
     const items = currentUser ? notificationsFor(currentUser.id) : [];
     $("#notif-panel").innerHTML = items.length
       ? items.map(i => `<div class="notif-item ${esc(i.level)}">${esc(i.text)}</div>`).join("")
-      : `<div class="muted small">You're all caught up. 🎉</div>`;
+      : `<div class="muted small">You're all caught up.</div>`;
   }
   function notificationsFor(uid) { return window.SpendWise.notificationsFor(uid); }
 
